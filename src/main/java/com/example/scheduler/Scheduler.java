@@ -1,6 +1,7 @@
 
 package com.example.scheduler;
 
+import java.time.LocalDateTime;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -8,7 +9,7 @@ import java.util.concurrent.TimeUnit;
 public class Scheduler {
 
     private final ScheduledExecutorService executor =
-            Executors.newScheduledThreadPool(2);
+            Executors.newSingleThreadScheduledExecutor();
 
     public void schedule(Runnable task, long delaySeconds) {
         if (delaySeconds < 0) {
@@ -18,16 +19,18 @@ public class Scheduler {
 
         executor.schedule(() -> {
             System.out.println(
-                    "Task started at: " + java.time.LocalDateTime.now());
+                    "Task started at: " + LocalDateTime.now());
 
-            task.run();
-
-            System.out.println(
-                    "Task completed at: " + java.time.LocalDateTime.now());
+            try {
+                task.run();
+            } finally {
+                System.out.println(
+                        "Task completed at: " + LocalDateTime.now());
+            }
         }, delaySeconds, TimeUnit.SECONDS);
 
-        System.out.println("Task scheduled for " + delaySeconds
-                + " seconds later.");
+        System.out.println("Task scheduled for "
+                + delaySeconds + " seconds later.");
     }
 
     public void shutdown() {
